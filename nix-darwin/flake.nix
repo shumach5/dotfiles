@@ -87,6 +87,7 @@
         enable = true;
         onActivation = {
           autoUpdate = true;
+          upgrade = true;
           # The pinned nix-darwin uses Homebrew's removed --cleanup flag.
           cleanup = "none";
         };
