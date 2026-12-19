@@ -23,7 +23,7 @@
     homeDirectory = "/Users/${username}";
 
     # Define the base system configuration.
-    configuration = { pkgs, ... }: {
+    configuration = { config, lib, pkgs, ... }: {
       
       # List of packages to install system-wide.
       environment.systemPackages = [
@@ -69,11 +69,26 @@
       ids.gids.nixbld = 350;
 
       # Homebrew configuration
+      # Compatibility with current Homebrew until the pinned nix-darwin is updated.
+      system.activationScripts.homebrew.text = lib.mkForce (
+        let
+          brewfile = pkgs.writeText "Brewfile" config.homebrew.brewfile;
+        in ''
+          echo >&2 "Homebrew bundle..."
+          (
+            export PATH="${config.homebrew.brewPrefix}:${lib.makeBinPath [ pkgs.mas ]}:$PATH"
+            ${config.homebrew.onActivation.brewBundleCmd} &&
+              brew bundle cleanup --file='${brewfile}' --force --formula --cask
+          )
+        ''
+      );
+
       homebrew = {
         enable = true;
         onActivation = {
           autoUpdate = true;
-          cleanup = "zap";
+          # The pinned nix-darwin uses Homebrew's removed --cleanup flag.
+          cleanup = "none";
         };
         global = {
           brewfile = true;
@@ -87,12 +102,12 @@
           "docker"
           "dotnet"
           "iterm2"
+          "rex-app"
           "visual-studio-code"
           "obs"
           "audacity"
           "notion"
           "raycast"
-          "cursor"
           "1password"
           "discord"
           "microsoft-excel"

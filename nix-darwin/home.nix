@@ -16,6 +16,7 @@
   # Define user-specific packages to be installed.
   home.packages = with pkgs; [
     git
+    gh
     htop
     slack
     cowsay
