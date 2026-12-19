@@ -13,7 +13,7 @@ brew "go"
 brew "jq" # `xcode-select --install` might be needed
 brew "wget"
 brew "jnv"
-cask "docker"
+cask "docker-desktop"
 cask "iterm2"
 cask "visual-studio-code"
 cask "obs"

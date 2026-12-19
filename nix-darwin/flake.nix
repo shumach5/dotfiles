@@ -23,7 +23,7 @@
     homeDirectory = "/Users/${username}";
 
     # Define the base system configuration.
-    configuration = { config, lib, pkgs, ... }: {
+    configuration = { pkgs, ... }: {
       
       # List of packages to install system-wide.
       environment.systemPackages = [
@@ -47,6 +47,8 @@
       home-manager.useGlobalPkgs = true;
       # Allow Home Manager to manage user-specific packages.
       home-manager.useUserPackages = true;
+      # Preserve existing files when Home Manager starts managing them.
+      home-manager.backupFileExtension = "before-home-manager";
       # Import the Home Manager configuration from the home.nix file.
       home-manager.users.${username} = { config, pkgs, ... }: import ./home.nix { inherit config pkgs username homeDirectory; };
       # ------------------------------
@@ -56,6 +58,7 @@
 
       # Define the system state version (used for backwards compatibility).
       system.stateVersion = 4;
+      system.primaryUser = username;
 
       # Specify the host platform; here it is set to aarch64-darwin.
       nixpkgs.hostPlatform = "aarch64-darwin";
@@ -69,39 +72,23 @@
       ids.gids.nixbld = 350;
 
       # Homebrew configuration
-      # Compatibility with current Homebrew until the pinned nix-darwin is updated.
-      system.activationScripts.homebrew.text = lib.mkForce (
-        let
-          brewfile = pkgs.writeText "Brewfile" config.homebrew.brewfile;
-        in ''
-          echo >&2 "Homebrew bundle..."
-          (
-            export PATH="${config.homebrew.brewPrefix}:${lib.makeBinPath [ pkgs.mas ]}:$PATH"
-            ${config.homebrew.onActivation.brewBundleCmd} &&
-              brew bundle cleanup --file='${brewfile}' --force --formula --cask
-          )
-        ''
-      );
-
       homebrew = {
         enable = true;
         onActivation = {
           autoUpdate = true;
           upgrade = true;
-          # The pinned nix-darwin uses Homebrew's removed --cleanup flag.
-          cleanup = "none";
+          cleanup = "uninstall";
         };
         global = {
           brewfile = true;
-          lockfiles = false;
         };
         brews = [
           "docker-compose"
           "mas"
         ];
         casks = [
-          "docker"
-          "dotnet"
+          "docker-desktop"
+          "dotnet-runtime"
           "iterm2"
           "rex-app"
           "visual-studio-code"

@@ -27,7 +27,7 @@
     jq
     wget
     neovim
-    python3Full
+    python3
     zsh-fzf-tab
     starship
   ];

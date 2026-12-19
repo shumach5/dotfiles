@@ -20,7 +20,7 @@
       # Nix shortcuts
       switch = "darwin-rebuild switch";
     };
-    initExtra = ''
+    initContent = ''
       # Refresh flake inputs before each switch; stop if the update fails.
       darwin-rebuild() {
         if [[ "$1" != switch ]]; then
@@ -53,7 +53,7 @@
         fi
 
         nix flake update --flake "''${flake%%#*}" || return $?
-        command darwin-rebuild "''${rebuild_args[@]}"
+        command darwin-rebuild "''${rebuild_args[@]}" --sudo
       }
 
       # integrate fzf with z command

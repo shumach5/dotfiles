@@ -27,13 +27,13 @@ winget import -i .\dotfiles\winget_import_file.json
 1. Clone this repo with `git clone https://github.com/shumach5/dotfiles#`
 1. Install [nix-darwin] with the following command (note: `sudo` is required)
 ``` shell
-nix run nix-darwin/master#darwin-rebuild --extra-experimental-features "nix-command flakes" -- switch --flake ~/dotfiles/nix-darwin#jinarashi`
+nix run nix-darwin/master#darwin-rebuild --extra-experimental-features "nix-command flakes" -- switch --flake "$HOME/dotfiles/nix-darwin#jinarashi" --sudo
 ```
 1. Run `switch` or `darwin-rebuild switch` from an interactive Zsh shell to update all flake inputs and apply the configuration. The shell function defaults to `~/dotfiles/nix-darwin#jinarashi` and also accepts an explicit `--flake`. If updating fails, the rebuild does not run. Homebrew packages are upgraded and packages absent from the configuration are removed during activation.
 
 Each update changes `nix-darwin/flake.lock`; commit it to record the versions used. Updates select the latest versions available in the configured inputs, which may lag upstream application releases. New nix-darwin or Home Manager versions may require configuration migrations.
 
-The update wrapper is loaded after applying this configuration and opening a new shell. `command darwin-rebuild ...` and `sudo darwin-rebuild ...` bypass it.
+The update wrapper is loaded after applying this configuration and opening a new shell. It updates the lockfile as your normal user and passes `--sudo` to nix-darwin for system activation. `command darwin-rebuild ...` and `sudo darwin-rebuild ...` bypass the update wrapper.
 
 ## Installations (For Linux)
 1. Clone the repo and run `init.sh` by the following command.
