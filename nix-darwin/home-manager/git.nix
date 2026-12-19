@@ -64,25 +64,5 @@
     };
   };
 
-  home.file.".gitignore_global".text = ''
-    *.swk
-    *.swl
-    *.swm
-    *.swn
-    *.swo
-    *.swp
-    .DS_Store
-    .DS_Store?
-    ._*
-    .Spotlight-V100
-    .Trashes
-    .idea
-    Icon?
-    ehthumbs.db
-    Thumbs.db
-    node_modules
-    *~
-    .metals
-    .bloop
-  '';
+  home.file.".gitignore_global".source = ../../.gitignore_global;
 }

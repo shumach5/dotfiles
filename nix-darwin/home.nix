@@ -4,23 +4,24 @@
   # Specify the macOS username.
   home.username = username;
   home.homeDirectory = homeDirectory;
-  # Set the Home Manager state version. Adjust this value according to your Home Manager version.
+  # Compatibility baseline; keep this when updating Home Manager.
   home.stateVersion = "23.11";
   
-  # Import Git configuration
+  # Manage Git and shell configuration
   imports = [ 
     ./home-manager/git.nix
     ./home-manager/zsh.nix
   ];
   
-  # Define user-specific packages to be installed.
+  # Make repository scripts, including switch, available in the shell.
+  home.sessionPath = [ "${homeDirectory}/dotfiles/bin" ];
+
+  # Packages managed by programs.* modules do not need to be listed again.
   home.packages = with pkgs; [
-    git
     gh
     htop
     slack
     cowsay
-    oh-my-zsh
     fzf
     kubectx
     kubectl
@@ -29,6 +30,5 @@
     neovim
     python3
     zsh-fzf-tab
-    starship
   ];
 }

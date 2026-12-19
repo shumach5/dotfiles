@@ -17,45 +17,8 @@
 
       vim = "nvim";
 
-      # Nix shortcuts
-      switch = "darwin-rebuild switch";
     };
     initContent = ''
-      # Refresh flake inputs before each switch; stop if the update fails.
-      darwin-rebuild() {
-        if [[ "$1" != switch ]]; then
-          command darwin-rebuild "$@"
-          return $?
-        fi
-
-        local flake="$HOME/dotfiles/nix-darwin#jinarashi"
-        local -a rebuild_args=("$@")
-        local -i i has_flake=0
-        for (( i = 2; i <= $#; i++ )); do
-          case "''${argv[i]}" in
-            --flake)
-              if (( i == $# )); then
-                print -u2 -- "--flake requires a value"
-                return 1
-              fi
-              flake="''${argv[i+1]}"
-              has_flake=1
-              (( i++ ))
-              ;;
-            --flake=*)
-              flake="''${argv[i]#--flake=}"
-              has_flake=1
-              ;;
-          esac
-        done
-        if (( ! has_flake )); then
-          rebuild_args+=(--flake "$flake")
-        fi
-
-        nix flake update --flake "''${flake%%#*}" || return $?
-        command darwin-rebuild "''${rebuild_args[@]}" --sudo
-      }
-
       # integrate fzf with z command
       # https://github.com/junegunn/fzf/wiki/Examples#integration-with-z
       # https://github.com/ohmyzsh/ohmyzsh/issues/11282 (Replacing _z with zshz is needed)
@@ -80,8 +43,6 @@
       # fzf key bindings for command history search
       source <(fzf --zsh)
 
-      # Enable Starship theme
-      eval "$(starship init zsh)"
     '';
     oh-my-zsh = {
       enable = true;
@@ -89,6 +50,7 @@
     };
   };
   programs.starship = {
+    enable = true;
     settings = {
       add_newline = true;
     };

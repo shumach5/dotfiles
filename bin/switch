@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+flake_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../nix-darwin" && pwd)"
+
+nix flake update --flake "$flake_dir"
+exec darwin-rebuild switch --flake "$flake_dir#jinarashi" --sudo "$@"

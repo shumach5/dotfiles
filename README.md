@@ -29,11 +29,17 @@ winget import -i .\dotfiles\winget_import_file.json
 ``` shell
 nix run nix-darwin/master#darwin-rebuild --extra-experimental-features "nix-command flakes" -- switch --flake "$HOME/dotfiles/nix-darwin#jinarashi" --sudo
 ```
-1. Run `switch` or `darwin-rebuild switch` from an interactive Zsh shell to update all flake inputs and apply the configuration. The shell function defaults to `~/dotfiles/nix-darwin#jinarashi` and also accepts an explicit `--flake`. If updating fails, the rebuild does not run. Homebrew packages are upgraded and packages absent from the configuration are removed during activation.
+1. After activation, open a new shell and run `switch` to update all flake inputs and apply the configuration. This runs `bin/switch`, which updates the lockfile as your normal user and invokes `darwin-rebuild` with `--sudo`. You can also run `~/dotfiles/bin/switch` directly. Additional rebuild options such as `--show-trace` can be passed to `switch`. If updating fails, the rebuild does not run.
 
-Each update changes `nix-darwin/flake.lock`; commit it to record the versions used. Updates select the latest versions available in the configured inputs, which may lag upstream application releases. New nix-darwin or Home Manager versions may require configuration migrations.
+Homebrew packages are upgraded and packages absent from the configuration are removed during activation. Each update changes `nix-darwin/flake.lock`; commit it to record the versions used. Updates select the latest versions available in the configured inputs, which may lag upstream application releases. New nix-darwin or Home Manager versions may require configuration migrations.
 
-The update wrapper is loaded after applying this configuration and opening a new shell. It updates the lockfile as your normal user and passes `--sudo` to nix-darwin for system activation. `command darwin-rebuild ...` and `sudo darwin-rebuild ...` bypass the update wrapper.
+To apply the locked versions without updating, run:
+
+```sh
+darwin-rebuild switch --flake "$HOME/dotfiles/nix-darwin#jinarashi" --sudo
+```
+
+Mac uses `nix-darwin/home.nix` for packages and `nix-darwin/home-manager/` for Git and Zsh settings. The root `.gitconfig`, `.zshrc`, and `Brewfile` remain for the legacy setup; the shared `.gitignore_global` is also used by Home Manager.
 
 ## Installations (For Linux)
 1. Clone the repo and run `init.sh` by the following command.
